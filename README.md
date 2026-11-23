@@ -45,3 +45,10 @@ The trade-off is that we implement a small XML scanner instead of depending on a
 Atom `<link>` elements are typed by `rel`. A feed frequently has several links per entry — `self`, `alternate`, `enclosure`. This library picks the `alternate` link, and only falls back to the first link it finds when no `alternate` is present. If your feed marks its canonical link with a different `rel`, you will get the wrong URL. We chose one rule and test it, rather than trying to guess intent from ordering.
 
 Dates are another edge. An unparseable date becomes `null` instead of throwing, because one broken timestamp in a feed should not discard the whole entry. If you need to know that a date was present but malformed, check for `null` and inspect the raw XML yourself.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
